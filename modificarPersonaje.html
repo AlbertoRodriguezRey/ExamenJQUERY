@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css" />
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light" data-bs-theme="light">
+        <div class="container">
+            <img src="images/logo.png" alt="strangerthings" style="width: 70px; height: 50px" />
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="home.html">
+                            Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="nuevoPersonaje.html">
+                            Nuevo personaje
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="modificarPersonaje.html"> Modificar personaje </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="/" role="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            Series
+                        </a>
+                        <ul class="dropdown-menu" id="seriesDropdown"></ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Modificar Personaje</h1>
+        <hr />
+        <label>Serie</label>
+        <select id="serie" class="form-select mb-3"></select>
+        <label>Personaje</label>
+        <select id="personaje" class="form-select mb-3"></select>
+        <button id="btnModificar" class="btn btn-primary">
+            Modificar personaje
+        </button>
+        <div id="contenedor"></div>
+        <div id="contenedorpersonajes"></div>
+    </div>
+
+    <script src="js/jquery-3.7.1.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script>
+        let url = "https://apiseriespersonajes2024.azurewebsites.net/";
+        var requestserie = "api/Series";
+        var requestpersonajes = "api/Personajes";
+        var requestmodificar = "api/personajes/" + $("#personaje").val() + "/" + $("#serie").val();
+
+        $(document).ready(function () {
+            loadSeries();
+
+            $("#btnModificar").click(function() {
+                
+
+                let idSerie = $("#serie").val();
+                let idPersonaje = $("#personaje").val();
+
+                // Usar la ruta exacta /api/Personajes/{idpersonaje}/{idserie}
+                const endpoint = url + "api/Personajes/" + (idPersonaje) + "/" + (idSerie);
+
+                $.ajax({
+                    url: endpoint,
+                    method: "PUT",
+                    contentType: "application/json",
+                    success: function() {
+                        // Redirigir a la página de detalles de la serie al completar
+                        window.location.href = "personajesSeries.html?id=" + idSerie;
+                    }
+                })
+            });
+
+            $.get(url + requestserie, function (data) {
+                console.log("Leyendo series...");
+
+                $(data).each(function (index, serie) {
+                    $("#serie").append(
+                        $("<option>")
+                            .val(serie.idSerie)
+                            .text(serie.nombre)
+                    );
+                });
+            });
+
+            $("#serie").change(function() {
+                $.get(url + requestserie, function (data) {
+                    console.log("Leyendo series...");
+
+                    $("#contenedor").html("");
+
+                    $(data).each(function (index, serie) {
+                        if(serie.idSerie == $("#serie").val()) {
+                            $("#contenedor").append(
+                                `<h2>${serie.nombre}</h2>
+                                <img src="${serie.imagen}" alt="${serie.nombre}" style="width: 300px; height: auto"/>`
+                            );
+                        }
+                    });
+                })
+            })
+
+            $.get(url + requestpersonajes, function (data) {
+                console.log("Leyendo Personaje...");
+
+                $(data).each(function (index, personaje) {
+                    $("#personaje").append(
+                        $("<option>")
+                            .val(personaje.idPersonaje)
+                            .text(personaje.nombre)
+                    );
+                });
+            });
+
+            $("#personaje").change(function() {
+                $.get(url + requestpersonajes, function (data) {
+                    console.log("Leyendo Personajes...");
+
+                    $("#contenedorpersonajes").html("");
+
+                    $(data).each(function (index, personaje) {
+                        if(personaje.idPersonaje == $("#personaje").val()) {
+                            $("#contenedorpersonajes").append(
+                                `<h2>${personaje.nombre}</h2>
+                                <img src="${personaje.imagen}" alt="${personaje.nombre}" style="width: 300px; height: auto"/>`
+                            );
+                        }
+                    });
+                })
+            })
+
+        });
+
+
+        function loadSeries() {
+
+            $.ajax({
+                url: url + requestserie,
+                method: "GET",
+                success: function (data) {
+                    console.log("Obteniendo series...");
+                    data.forEach((serie) => {
+                        var li = $("<li>");
+                        var a = $("<a>")
+                            .addClass("dropdown-item")
+                            .attr("href", "detallesSerie.html?id=" + serie.idSerie)
+                            .text(serie.nombre);
+                        li.append(a);
+                        $("#seriesDropdown").append(li);
+                    });
+                },
+            });
+        }
+
+    </script>
+</body>
+
+</html>
